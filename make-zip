@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Packs this folder into Metroid: Ripped Worlds.zip, with the original game, unpacked, in the folder Game,
+# for playing on another computer of yours:
+#   ./make-zip "Metroid Ripped Worlds (full version).rar"|Game [FOLDER FOR THE ZIP]
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+title="Metroid Ripped Worlds"
+[ "$#" -ge 1 ] || { echo 'Usage: ./make-zip "Metroid Ripped Worlds (full version).rar"|Game [FOLDER]' >&2; exit 2; }
+from="$(realpath "$1")"
+to="$(realpath -m "${2:-$here/dist}")"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/zip/Game" "$work/zip/nix"
+
+if [ -f "$from" ]; then
+  mkdir "$work/files"
+  bsdtar -xf "$from" -C "$work/files"
+  from="$work/files"
+fi
+
+# Only these files, unchanged; nothing else ends up in there by accident.
+add() { # SHA-256 NAME
+  if [ "$(sha256sum < "$from/$2" | cut -d' ' -f1)" != "$1" ]; then echo "make-zip: $2 is not the original file" >&2; exit 1; fi
+  mkdir -p "$(dirname "$work/zip/Game/$2")"
+  cp "$from/$2" "$work/zip/Game/$2"
+}
+add ad29e36114cd1f7833ec0e07f8296db3b9ed100a268d39a7a34cf237c3ce8925 "MetroidRIPP/MetroidRIP.exe"
+add e4ac9d0a652ffc4e13c204ef57205a52f1e0f1814fd3de9f0f1b5a610695df86 "MetroidRIPP/Cncs232.dll"
+chmod -R u+rwX,go+rX "$work/zip/Game"
+
+cd "$here"
+cp README.md LICENSE metroid-ripped-worlds icon.png package.nix flake.nix flake.lock make-zip "$work/zip/"
+cp nix/module.nix "$work/zip/nix/"
+cp bars.c "$work/zip/"
+mkdir -p "$to"
+rm -f "$to/$title.zip"
+(cd "$work/zip" && zip -qr9 "$to/$title.zip" .)
+echo "$to/$title.zip"
