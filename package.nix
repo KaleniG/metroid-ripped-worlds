@@ -11,6 +11,7 @@
 , gnugrep
 , gnused
 , libx11
+, libxrandr
 , libarchive
 , libnotify
 , p7zip
@@ -39,15 +40,16 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./metroid-ripped-worlds ./icon.png ./bars.c ];
+    fileset = lib.fileset.unions [ ./metroid-ripped-worlds ./icon.png ./bars.c ./cover.c ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
-  buildInputs = [ libx11 ];
+  buildInputs = [ libx11 libxrandr ];
   dontConfigure = true;
   buildPhase = ''
     runHook preBuild
     $CC -O2 -Wall -Wextra -o bars bars.c -lX11
+    $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
     runHook postBuild
   '';
 
@@ -68,11 +70,12 @@ stdenv.mkDerivation {
     install -Dm755 metroid-ripped-worlds $out/bin/metroid-ripped-worlds
     install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/metroid-ripped-worlds.png
     install -Dm755 bars $out/libexec/metroid-ripped-worlds/bars
+    install -Dm755 cover $out/libexec/metroid-ripped-worlds/cover
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/metroid-ripped-worlds ${lib.escapeShellArgs wrapperArgs} --set METROIDRIPPEDWORLDS_BARS $out/libexec/metroid-ripped-worlds/bars
+    wrapProgram $out/bin/metroid-ripped-worlds ${lib.escapeShellArgs wrapperArgs} --set METROIDRIPPEDWORLDS_BARS $out/libexec/metroid-ripped-worlds/bars --set METROIDRIPPEDWORLDS_COVER $out/libexec/metroid-ripped-worlds/cover
   '';
 
   meta = {
