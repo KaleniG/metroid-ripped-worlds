@@ -18,6 +18,7 @@
 , util-linux
 , xdotool
 , xwayland
+, zenity
   # Where the game is kept, e.g. "$HOME/Games/MetroidRippedWorlds".
   # null: ~/.local/share/metroid-ripped-worlds
 , gameFolder ? null
@@ -27,7 +28,7 @@ let
   wrapperArgs = [
     "--set" "METROIDRIPPEDWORLDS_PACKAGED" "1"
     "--prefix" "PATH" ":" (lib.makeBinPath [
-      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux libarchive xdotool xwayland
+      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux libarchive xdotool xwayland zenity
     ])
   ] ++ lib.optionals (gameFolder != null) [
     # Double quotes, so that $HOME in it works.
@@ -40,7 +41,7 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./metroid-ripped-worlds ./icon.png ./bars.c ./cover.c ];
+    fileset = lib.fileset.unions [ ./metroid-ripped-worlds ./icon.png ./bars.c ./frame.c ./cover.c ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
@@ -49,6 +50,7 @@ stdenv.mkDerivation {
   buildPhase = ''
     runHook preBuild
     $CC -O2 -Wall -Wextra -o bars bars.c -lX11
+    $CC -O2 -Wall -Wextra -shared -fPIC -o frame.so frame.c -ldl
     $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
     runHook postBuild
   '';
@@ -58,10 +60,12 @@ stdenv.mkDerivation {
       name = "metroid-ripped-worlds";
       desktopName = "Metroid: Ripped Worlds";
       comment = "Samus in a small world by a fan";
-      exec = "metroid-ripped-worlds";
+      exec = "metroid-ripped-worlds choose";
       icon = "metroid-ripped-worlds";
       categories = [ "Game" ];
       startupWMClass = "metroidrip.exe";
+      actions.full = { name = "Play in Full Screen"; exec = "metroid-ripped-worlds play"; };
+      actions.window = { name = "Play in a Small Window"; exec = "metroid-ripped-worlds window"; };
     })
   ];
 
@@ -70,12 +74,13 @@ stdenv.mkDerivation {
     install -Dm755 metroid-ripped-worlds $out/bin/metroid-ripped-worlds
     install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/metroid-ripped-worlds.png
     install -Dm755 bars $out/libexec/metroid-ripped-worlds/bars
+    install -Dm755 frame.so $out/libexec/metroid-ripped-worlds/frame.so
     install -Dm755 cover $out/libexec/metroid-ripped-worlds/cover
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/metroid-ripped-worlds ${lib.escapeShellArgs wrapperArgs} --set METROIDRIPPEDWORLDS_BARS $out/libexec/metroid-ripped-worlds/bars --set METROIDRIPPEDWORLDS_COVER $out/libexec/metroid-ripped-worlds/cover
+    wrapProgram $out/bin/metroid-ripped-worlds ${lib.escapeShellArgs wrapperArgs} --set METROIDRIPPEDWORLDS_BARS $out/libexec/metroid-ripped-worlds/bars --set METROIDRIPPEDWORLDS_FRAME $out/libexec/metroid-ripped-worlds/frame.so --set METROIDRIPPEDWORLDS_COVER $out/libexec/metroid-ripped-worlds/cover
   '';
 
   meta = {
