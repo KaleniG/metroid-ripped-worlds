@@ -135,16 +135,15 @@ choose other keys or a gamepad. Escape or Alt + F4 leaves the game.
 
 **Full screen or a small window:** the game asks when it starts. To skip the question, right-click
 the game in the app menu, or run `metroid-ripped-worlds play` or `metroid-ripped-worlds window`. The
-game's picture has 640x480 points, and the window shows it at twice that size; for another size, put
-it behind, for example `metroid-ripped-worlds window 960x720`. The window needs a desktop with
-Wayland.
+window is exactly as large as the game's picture, 640x480 points; for another size, put it behind,
+for example `metroid-ripped-worlds window 960x720`. The window needs a desktop with Wayland.
 
 All commands:
 
 ```
 metroid-ripped-worlds                  start the game; asks whether to use full screen or a window
 metroid-ripped-worlds play             start it in full screen
-metroid-ripped-worlds window [SIZE]    start it in a window, 1280x960 if you don't say how large
+metroid-ripped-worlds window [SIZE]    start it in a window, 640x480 if you don't say how large
 metroid-ripped-worlds install [FILE]   set everything up
 metroid-ripped-worlds menu             add the game to the app menu (not needed on NixOS)
 metroid-ripped-worlds status           show what is installed where
