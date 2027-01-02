@@ -19,6 +19,8 @@
 , xdotool
 , xwayland
 , zenity
+, fluidsynth
+, soundfont-generaluser-gs
   # Where the game is kept, e.g. "$HOME/Games/MetroidRippedWorlds".
   # null: ~/.local/share/metroid-ripped-worlds
 , gameFolder ? null
@@ -28,7 +30,7 @@ let
   wrapperArgs = [
     "--set" "METROIDRIPPEDWORLDS_PACKAGED" "1"
     "--prefix" "PATH" ":" (lib.makeBinPath [
-      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux libarchive xdotool xwayland zenity
+      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux libarchive xdotool xwayland zenity fluidsynth
     ])
   ] ++ lib.optionals (gameFolder != null) [
     # Double quotes, so that $HOME in it works.
@@ -80,7 +82,7 @@ stdenv.mkDerivation {
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/metroid-ripped-worlds ${lib.escapeShellArgs wrapperArgs} --set METROIDRIPPEDWORLDS_BARS $out/libexec/metroid-ripped-worlds/bars --set METROIDRIPPEDWORLDS_FRAME $out/libexec/metroid-ripped-worlds/frame.so --set METROIDRIPPEDWORLDS_COVER $out/libexec/metroid-ripped-worlds/cover
+    wrapProgram $out/bin/metroid-ripped-worlds ${lib.escapeShellArgs wrapperArgs} --set METROIDRIPPEDWORLDS_BARS $out/libexec/metroid-ripped-worlds/bars --set METROIDRIPPEDWORLDS_FRAME $out/libexec/metroid-ripped-worlds/frame.so --set METROIDRIPPEDWORLDS_COVER $out/libexec/metroid-ripped-worlds/cover --set METROIDRIPPEDWORLDS_SOUNDFONT ${soundfont-generaluser-gs}/share/soundfonts/GeneralUser-GS.sf2
   '';
 
   meta = {
